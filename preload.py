@@ -172,9 +172,11 @@ async def main():
             )
             resp1_json = resp1.json()
 
+            post_data = transform_payload(post_data)
+            post_data['kch_id'] = resp1_json['tmpList'][0]['kch_id'] # TODO 未在除通识课以外测试
             resp2 = await session.post(
                 f'https://jwgl.lsu.edu.cn/jwglxt/xsxk/zzxkyzbjk_cxJxbWithKchZzxkYzb.html?gnmkdm={global_data["code"]}',
-                data=transform_payload(post_data)
+                data=post_data
             )
             resp2_json = resp2.json()
 
@@ -230,7 +232,7 @@ async def main():
             })
             print('===================================')
             print(f'课程ID: {course1["kch_id"]} 课程名称: {course1["jxbmc"]}')
-            print(f'学分: {course1["xf"]} 时间: {course1["sksj"]}')
+            print(f'学分: {course1["xf"]} 时间: {course1["sksj"] if "sksj" in course1 else "N/A"}')
             print(f'上课地点: {course2["jxdd"]} 教学老师: {course2["jsxx"]}')
             print('===================================')
             await add_header(f'课程ID: {course1["kch_id"]} 课程名称: {course1["jxbmc"]}')
@@ -239,6 +241,9 @@ async def main():
                 continue
             elif choice.lower() == 'n':
                 break
+        with open("preload.json", "w") as f:
+            json.dump(preload_courses, f)
+            input("预选课程信息 已保存")
 
 if __name__ == '__main__':
     asyncio.run(main())

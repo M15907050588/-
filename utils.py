@@ -36,7 +36,7 @@ def transform_payload(d: dict) -> dict:
     # 3. 添加新字段 / 默认值
     res.update({
         "txbsfrl": "0",
-        "xkxskcgskg": "0", #TODO 似乎对查询有影响
+        "xkxskcgskg": "0",
         "cdrlkz": "0",
         "cxcykclxxskg": "0",
         "rlzlkz": "1",
