@@ -19,6 +19,8 @@ except FileNotFoundError:
     global_data = {}
 
 async def main():
+    xklc = input('请输入选课轮次: ')
+
     async with AsyncSession(headers={
         "Host": "jwgl.lsu.edu.cn",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.0",
@@ -110,10 +112,15 @@ async def main():
 
             search = input('搜索课程 (建议用课程号):')
 
+            if tab_choice == 1:
+                rwlx = 1
+            else:
+                rwlx = 2
+
             post_data = {
                 "filter_list[0]": search,
-                "rwlx": "2",# idk
-                "xklc": "3",# idk
+                "rwlx": rwlx,
+                "xklc": xklc,
                 "xkly": "0",
                 "bklx_id": "0",
                 "sfkkjyxdxnxq": "0",
@@ -200,11 +207,17 @@ async def main():
                     course2 = c
                     break
 
+            if course1['kch_id'].startswith('L'):
+                rwlx = 1
+            elif course1['kch_id'].startswith('T'):
+                rwlx = 2
+            else:
+                rwlx = 2
             post_data = {
               "jxb_ids": course2['do_jxb_id'],
               "kch_id": course1['kch_id'],
               "kcmc": f"({course1['kch_id']}){course1['kcmc']}+-+{course1['xf']}+学分",
-              "rwlx": "2",
+              "rwlx": rwlx,
               "rlkz": "0",
               "cdrlkz": "0",
               "rlzlkz": "1",
@@ -216,7 +229,7 @@ async def main():
               "njdm_id": selected_tab['njdm_id'],
               "zyh_id": base_data.get('zyh_id', ''),
               "kklxdm": selected_tab['kklxdm'],
-              "xklc": "3",
+              "xklc": xklc,
               "xkxnm": base_data.get('xkxnm', ''),
               "xkxqm": base_data.get('xkxqm', ''),
               "jcxx_id": ""
@@ -244,6 +257,10 @@ async def main():
         with open("preload.json", "w") as f:
             json.dump(preload_courses, f)
             input("预选课程信息 已保存")
+
+        with open("cookies.json", "w") as f:
+            json.dump(session.cookies.get_dict(), f)
+            print("Cookies 已保存")
 
 if __name__ == '__main__':
     asyncio.run(main())

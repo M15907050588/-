@@ -18,6 +18,8 @@ async def print_header():
 
 async def add_header(s):
     header.append(s)
+async def remove_header(s):
+    header.remove(s)
 
 
 def transform_payload(d: dict) -> dict:
